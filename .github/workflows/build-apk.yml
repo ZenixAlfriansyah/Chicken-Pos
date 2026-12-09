@@ -1,0 +1,57 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pastikan alamat API sudah diisi
+        run: |
+          if [ -z "${{ vars.API_URL }}" ]; then
+            echo "Isi variable API_URL di Settings > Secrets and variables > Actions > Variables"; exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Build web
+        working-directory: app
+        env:
+          VITE_API_URL: ${{ vars.API_URL }}
+          VITE_APP_KEY: ${{ secrets.APP_KEY }}
+        run: |
+          npm ci
+          npm run build
+
+      - name: Buat proyek Android
+        working-directory: app
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: Build APK
+        working-directory: app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kasir-ayam-apk
+          path: app/android/app/build/outputs/apk/debug/app-debug.apk
