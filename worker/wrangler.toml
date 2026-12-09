@@ -6,7 +6,7 @@ compatibility_date = "2025-01-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "ayam-crispy-pos"
-database_id = "ISI_DATABASE_ID"
+database_id = "4875a7fd-cc33-4930-a6b5-cfc62b022435"
 migrations_dir = "migrations"
 
 # Opsional tapi disarankan:  npx wrangler secret put APP_KEY
